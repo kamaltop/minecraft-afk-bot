@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import mineflayer from 'mineflayer';
+import { attachAiChat } from './ai-chat.js';
 
 const host = process.env.MC_HOST || 'localhost';
 const port = Number(process.env.MC_PORT || 25565);
@@ -16,6 +18,8 @@ function start() {
     version: version || undefined,
     auth: process.env.MC_AUTH || 'offline'
   });
+
+  attachAiChat(bot);
 
   bot.once('spawn', () => {
     console.log('[Java] Connected. AFK routine started.');
