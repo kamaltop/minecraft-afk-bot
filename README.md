@@ -48,6 +48,36 @@ npm run bedrock
 | `MC_VERSION` | `1.21.1` | Java version |
 | `MC_BEDROCK_VERSION` | `1.21.0` | Bedrock protocol version |
 | `AFK_INTERVAL_MS` | `45000` | Movement interval in milliseconds |
+| `AI_API_KEY` | empty | API key for an OpenAI-compatible AI provider; keep it only in local `.env` |
+| `AI_BASE_URL` | `https://api.openai.com/v1` | API base URL |
+| `AI_MODEL` | `gpt-4o-mini` | Chat model name |
+| `AI_COMMAND_PREFIX` | `!ai` | Prefix used before an AI question |
+| `AI_ALLOWED_USERS` | `*` | Comma-separated usernames, or `*` for everyone |
+| `AI_COOLDOWN_MS` | `8000` | Minimum delay between questions from one player |
+
+## AI chat
+
+The Java bot can answer questions in the Minecraft chat through an OpenAI-compatible API. The feature is disabled until you add a key locally.
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and fill only this field:
+
+```env
+AI_API_KEY=ضع_مفتاح_API_هنا
+```
+
+The default provider is OpenAI. For another compatible provider, change `AI_BASE_URL` and `AI_MODEL`; for example, OpenRouter uses `https://openrouter.ai/api/v1`. Never paste the real key into GitHub, README files, screenshots, or Discord.
+
+Inside the server, use:
+
+```text
+!ai كيفاش نلقى الحديد؟
+```
+
+The bot responds only to the configured command, keeps a short per-player conversation history, limits message length, applies a cooldown, and can restrict access with `AI_ALLOWED_USERS=PlayerOne,PlayerTwo`. Use `AI_ALLOWED_USERS=*` only if you want everyone on an authorized server to use it.
 
 ## Troubleshooting
 
