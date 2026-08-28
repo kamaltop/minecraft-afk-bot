@@ -1,88 +1,92 @@
 # Minecraft AFK Bot
 
-بوت محلي بسيط يحافظ على اتصال حساب Minecraft بسيرفر مصرح به، مع دعم منفصل لـ **Java Edition** و**Bedrock Edition**.
+بوت محلي يحافظ على اتصال حساب Minecraft بسيرفر مصرح به، مع تشغيل منفصل لـ **Java Edition** و**Bedrock Edition** ودعم إعدادات Aternos المختلفة.
 
-> استخدم هذا المشروع فقط في سيرفر تملكه أو يسمح صراحةً بالـAFK bots. لا يستعمل المشروع لتجاوز تسجيل الدخول أو قوانين السيرفرات.
-
-## Server configuration
-
-```text
-Host: ARBICSMP.aternos.me
-Port: 16503
-Platform: PaperMC / Java or a Bedrock bridge
-```
+> استخدم المشروع فقط في سيرفر تملكه أو لديك إذن واضح لاستعمال AFK bots. لا يحاول المشروع تجاوز المصادقة أو قوانين السيرفر.
 
 ## Requirements
 
-يحتاج المشروع إلى Node.js 18 أو أحدث. لا تضع كلمات السر أو رموز الدخول داخل الملفات أو GitHub. أنشئ نسخة من `.env.example` باسم `.env` وعدّل الاسم والإصدار فقط.
+يحتاج المشروع إلى Node.js 18 أو أحدث. نزّل المشروع وثبّت الاعتماديات:
 
 ```bash
+git clone https://github.com/kamaltop/minecraft-afk-bot.git
+cd minecraft-afk-bot
 npm install
 cp .env.example .env
 ```
 
-## Java Edition
+## إعداد Java / Paper
+
+في ملف `.env` استعمل عنوان ومنفذ **Java** الظاهرين في صفحة Connect داخل Aternos:
+
+```env
+MC_HOST=ARBICSMP.aternos.me
+MC_PORT=16503
+MC_USERNAME=KAMAL_AFK_BOT
+MC_AUTH=offline
+MC_VERSION=1.21.1
+AFK_INTERVAL_MS=45000
+```
+
+ثم شغّل:
 
 ```bash
 npm run java
 ```
 
-يستعمل البوت اتصال Java محلياً، ويعيد الاتصال بعد الانقطاع. الإعداد الافتراضي `MC_AUTH=offline` مناسب فقط للسيرفرات التي تسمح بالدخول offline-mode.
+يعمل `MC_AUTH=offline` فقط إذا كان السيرفر يسمح بـ offline-mode. إذا كان السيرفر online-mode، يجب استعمال مصادقة رسمية مناسبة؛ لا تضع كلمة السر في `.env` أو GitHub.
 
-## Bedrock Edition
+## إعداد Bedrock / Geyser
+
+Bedrock يحتاج **عنوان ومنفذ Bedrock الخاصين به**. لا تفترض أن منفذ Java `16503` هو منفذ Bedrock. انسخ منفذ Bedrock UDP الذي يظهره Aternos أو الذي يقدمه Geyser، ثم ضع:
+
+```env
+BEDROCK_HOST=ARBICSMP.aternos.me
+BEDROCK_PORT=19132
+BEDROCK_USERNAME=KAMAL_BEDROCK_BOT
+BEDROCK_AUTH=offline
+MC_BEDROCK_VERSION=1.21.0
+BEDROCK_AFK_INTERVAL_MS=45000
+```
+
+ثم شغّل:
 
 ```bash
 npm run bedrock
 ```
 
-يحتاج Bedrock إلى منفذ Bedrock فعلي أو Bridge مثل Geyser؛ منفذ Java وحده لا يكفي عادةً. إذا كان السيرفر يستعمل Geyser، استعمل منفذ Bedrock الذي يعرضه صاحب السيرفر، وليس بالضرورة `16503`.
-
-## Environment variables
-
-| Variable | Example | Description |
-|---|---|---|
-| `MC_HOST` | `ARBICSMP.aternos.me` | Server hostname |
-| `MC_PORT` | `16503` | Java or Bedrock port |
-| `MC_USERNAME` | `KAMAL_AFK_BOT` | Bot username |
-| `MC_AUTH` | `offline` | Authentication mode allowed by the server |
-| `MC_VERSION` | `1.21.1` | Java version |
-| `MC_BEDROCK_VERSION` | `1.21.0` | Bedrock protocol version |
-| `AFK_INTERVAL_MS` | `45000` | Movement interval in milliseconds |
-| `AI_API_KEY` | empty | API key for an OpenAI-compatible AI provider; keep it only in local `.env` |
-| `AI_BASE_URL` | `https://api.openai.com/v1` | API base URL |
-| `AI_MODEL` | `gpt-4o-mini` | Chat model name |
-| `AI_COMMAND_PREFIX` | `!ai` | Prefix used before an AI question |
-| `AI_ALLOWED_USERS` | `*` | Comma-separated usernames, or `*` for everyone |
-| `AI_COOLDOWN_MS` | `8000` | Minimum delay between questions from one player |
+إذا كان Java وBedrock يدخلان عبر Geyser إلى نفس العالم، فاستعمل منفذ Bedrock الذي يعرضه Geyser، وليس منفذ Java تلقائياً.
 
 ## AI chat
 
-The Java bot can answer questions in the Minecraft chat through an OpenAI-compatible API. The feature is disabled until you add a key locally.
-
-```bash
-cp .env.example .env
-```
-
-Then open `.env` and fill only this field:
+محادثة الذكاء الاصطناعي متاحة حالياً لبوت Java عبر الأمر `!ai`. ضع المفتاح في ملف `.env` المحلي فقط:
 
 ```env
 AI_API_KEY=ضع_مفتاح_API_هنا
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4o-mini
+AI_COMMAND_PREFIX=!ai
+AI_ALLOWED_USERS=اسم_اللاعب
+AI_COOLDOWN_MS=8000
 ```
 
-The default provider is OpenAI. For another compatible provider, change `AI_BASE_URL` and `AI_MODEL`; for example, OpenRouter uses `https://openrouter.ai/api/v1`. Never paste the real key into GitHub, README files, screenshots, or Discord.
-
-Inside the server, use:
+داخل السيرفر:
 
 ```text
 !ai كيفاش نلقى الحديد؟
 ```
 
-The bot responds only to the configured command, keeps a short per-player conversation history, limits message length, applies a cooldown, and can restrict access with `AI_ALLOWED_USERS=PlayerOne,PlayerTwo`. Use `AI_ALLOWED_USERS=*` only if you want everyone on an authorized server to use it.
+يستعمل البوت رداً قصيراً، وذاكرة محادثة محدودة، وتبريداً بين الطلبات. لا تنشر المفتاح الحقيقي في GitHub أو README أو الصور أو Discord.
 
 ## Troubleshooting
 
-إذا فشل الاتصال، تأكد من أن سيرفر Aternos شغال، وأن العنوان والمنفذ صحيحان، وأن نسخة Minecraft مطابقة. إذا رفض السيرفر البوت، لا تحاول تجاوز الرفض؛ راجع قوانين السيرفر أو إعدادات PaperMC وGeyser.
+إذا ظهر `Disconnected`، تحقق من أن Aternos في حالة Online، وأنك نسخت عنوان ومنفذ Java أو Bedrock الصحيحين، وأن نسخة البروتوكول مناسبة. بالنسبة إلى Java offline، تحقق من إعداد `online-mode` وقوانين السيرفر. بالنسبة إلى Bedrock، تحقق من أن المنفذ UDP الخاص بـ Bedrock أو Geyser مفتوح ومختلف عن منفذ Java عند الحاجة.
 
-## GitHub contribution path
+## Scripts
 
-هذا المشروع مناسب للتطوير المفتوح المصدر: يمكن إضافة logging، ملف إعدادات، أوامر status، واختبارات، ثم فتح Pull Request موثق من مساهم آخر.
+| الأمر | الوظيفة |
+|---|---|
+| `npm run java` | تشغيل بوت Java / Paper |
+| `npm run bedrock` | تشغيل بوت Bedrock / Geyser |
+
+اترك نافذة Terminal أو PowerShell مفتوحة أثناء التشغيل. إغلاقها يوقف البوت.
